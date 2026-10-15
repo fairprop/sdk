@@ -7,14 +7,17 @@ import {
   type Hash,
   type Hex,
   type PublicClient,
+  type TransactionReceipt,
   type WalletClient,
+  erc20Abi,
+  parseEventLogs,
   zeroAddress,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { DEFAULT_SLIPPAGE_BPS, NETWORKS, firestoreDocsUrl, ordersApiUrl, type Network } from './networks'
 import { CANCEL_ORDER_TYPES, LIMIT_ORDER_TYPES, orderDomain, randomNonce, type LimitOrderMessage } from './eip712'
 import { fetchMarkets, findMarket, type Market } from './markets'
-import { fromPx, fromSzi, fromUsdc, toPx, toSzi } from './units'
+import { fromPx, fromSzi, fromUsdc, toAccountSizeUsdc, toPx, toSzi, type AccountSize } from './units'
 
 export interface FairPropOptions {
   /** Only 'testnet' for now: mainnet support comes with the next mainnet deployment. */
@@ -177,6 +180,38 @@ export class FairProp {
         args: [this.address],
       })
       return [...ids]
+    },
+
+    /**
+     * Buy a challenge for this wallet from the VaultManager: approves the USDC fee if needed,
+     * then pays it. Only bought challenges become funded accounts when they pass. Reverts
+     * when the LP pool has no capacity for the tier.
+     */
+    buy: async (accountSize: AccountSize): Promise<{ challengeId: bigint; feeUsdc: number; txHash: Hash }> => {
+      const size = toAccountSizeUsdc(accountSize)
+      const vault = { address: this.net.vaultManager, abi: this.net.abis.vaultManager } as const
+      const [fee, usdc] = await Promise.all([
+        this.public.readContract({ ...vault, functionName: 'evaluationFees', args: [size] }),
+        this.public.readContract({ ...vault, functionName: 'usdc' }),
+      ])
+      if (fee === 0n) throw new Error(`no fee set for the ${accountSize} tier`)
+
+      const allowance = await this.public.readContract({
+        address: usdc, abi: erc20Abi, functionName: 'allowance', args: [this.address, this.net.vaultManager],
+      })
+      if (allowance < fee) {
+        const { request } = await this.public.simulateContract({
+          account: this.account, address: usdc, abi: erc20Abi, functionName: 'approve', args: [this.net.vaultManager, fee],
+        })
+        const receipt = await this.public.waitForTransactionReceipt({ hash: await this.send(request) })
+        if (receipt.status !== 'success') throw new Error(`USDC approve reverted: ${receipt.transactionHash}`)
+      }
+
+      const { request } = await this.public.simulateContract({
+        account: this.account, ...vault, functionName: 'startEvaluation', args: [size],
+      })
+      const txHash = await this.send(request)
+      return { challengeId: await this.createdChallengeId(txHash), feeUsdc: fromUsdc(fee), txHash }
     },
 
     get: async (challengeId: bigint | number) => {
@@ -490,6 +525,15 @@ export class FairProp {
         txHash: log.transactionHash!,
       }
     })
+  }
+
+  // The factory emits ChallengeCreated when the VaultManager creates a bought challenge.
+  private async createdChallengeId(txHash: Hash): Promise<bigint> {
+    const receipt: TransactionReceipt = await this.public.waitForTransactionReceipt({ hash: txHash })
+    if (receipt.status !== 'success') throw new Error(`challenge creation reverted: ${txHash}`)
+    const [created] = parseEventLogs({ abi: this.net.abis.challengeFactory, eventName: 'ChallengeCreated', logs: receipt.logs })
+    if (!created) throw new Error(`no ChallengeCreated event in ${txHash}`)
+    return created.args.challengeId
   }
 
   private async send(request: Parameters<WalletClient['writeContract']>[0]): Promise<Hash> {

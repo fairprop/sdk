@@ -57,6 +57,7 @@ To get started on testnet:
 |---|---|
 | `fp.markets()` / `fp.market(asset)` / `fp.markPrice(asset)` | Hyperliquid markets with mark price. `asset` is `'BTC'`, `'xyz:NVDA'`, `'NVDA'`, or an asset id |
 | `fp.challenges.list()` | Challenge ids owned by the wallet |
+| `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes |
 | `fp.challenges.get(id)` | Status and rules (account size, targets, limits, max leverage) |
 | `fp.challenges.state(id)` | Equity, realized PnL, margin used, drawdown |
 | `fp.positions(id)` | Open positions |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromPx, fromSzi, toPx, toSzi } from '../src/units'
+import { fromPx, fromSzi, toAccountSizeUsdc, toPx, toSzi } from '../src/units'
 
 describe('units', () => {
   it('converts sizes without float error', () => {
@@ -20,5 +20,11 @@ describe('units', () => {
   it('converts prices to 6 decimals', () => {
     expect(toPx(64123.5)).toBe(64123500000n)
     expect(fromPx(64123500000n)).toBe(64123.5)
+  })
+
+  it('accepts only the three account tiers', () => {
+    expect(toAccountSizeUsdc(5_000)).toBe(5_000_000000n)
+    expect(toAccountSizeUsdc(25_000)).toBe(25_000_000000n)
+    expect(() => toAccountSizeUsdc(7_500)).toThrow()
   })
 })

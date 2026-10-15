@@ -26,6 +26,17 @@ export function fromPx(px: bigint): number {
 
 export const fromUsdc = fromPx
 
+// The factory accepts only these account sizes (USD); anything else reverts InvalidTier.
+export const ACCOUNT_SIZES = [5_000, 10_000, 25_000] as const
+export type AccountSize = (typeof ACCOUNT_SIZES)[number]
+
+export function toAccountSizeUsdc(accountSize: number): bigint {
+  if (!(ACCOUNT_SIZES as readonly number[]).includes(accountSize)) {
+    throw new Error(`invalid account size: ${accountSize} (one of ${ACCOUNT_SIZES.join(', ')})`)
+  }
+  return BigInt(accountSize) * 1_000_000n
+}
+
 // 1e-7.toString() is '1e-7'; sizes never need more than 18 decimals.
 function numberToPlain(n: number): string {
   if (!Number.isFinite(n) || n < 0) throw new Error(`invalid size: ${n}`)
