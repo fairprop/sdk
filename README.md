@@ -47,7 +47,7 @@ await fp.orders.close({ challengeId, asset: 'BTC' })
 ```
 
 To get started on testnet:
-1. Get a testnet challenge at [testnet.fairprop.xyz](https://testnet.fairprop.xyz). It's free, and the app's faucet gives you HYPE for gas.
+1. Get a testnet challenge at [testnet.fairprop.xyz](https://testnet.fairprop.xyz), or with `fp.challenges.create(5_000)`. It's free, and connecting the wallet to the app once gets it HYPE for gas from the faucet.
 2. Put that wallet's key in a `.env` file in the repo root: `PRIVATE_KEY=0x...` (optionally `CHALLENGE_ID=...`). `.env` is gitignored, so never commit a key anywhere else.
 3. Run `examples/read-only.ts`, then `examples/testnet-roundtrip.ts`.
 
@@ -57,6 +57,7 @@ To get started on testnet:
 |---|---|
 | `fp.markets()` / `fp.market(asset)` / `fp.markPrice(asset)` | Hyperliquid markets with mark price. `asset` is `'BTC'`, `'xyz:NVDA'`, `'NVDA'`, or an asset id |
 | `fp.challenges.list()` | Challenge ids owned by the wallet |
+| `fp.challenges.create(5_000)` | Start a free challenge (5k / 10k / 25k), gas only. Same rules, but it never becomes a funded account and never pays out |
 | `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes |
 | `fp.challenges.get(id)` | Status and rules (account size, targets, limits, max leverage) |
 | `fp.challenges.state(id)` | Equity, realized PnL, margin used, drawdown |

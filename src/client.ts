@@ -1,6 +1,7 @@
 import {
   createPublicClient,
   createWalletClient,
+  fallback,
   http,
   type Account,
   type Address,
@@ -26,7 +27,7 @@ export interface FairPropOptions {
   privateKey?: Hex
   account?: Account
   walletClient?: WalletClient
-  /** HyperEVM RPC; defaults to the public endpoint. Use your own for bots. */
+  /** HyperEVM RPC; defaults to the network's endpoints with failover. Use your own for bots. */
   rpcUrl?: string
   /** Override the orders API (local emulator, staging). */
   ordersApiUrl?: string
@@ -132,7 +133,10 @@ export class FairProp {
     }
     this.net = NETWORKS[this.network]
     this.apiUrl = opts.ordersApiUrl ?? ordersApiUrl(this.network)
-    const transport = http(opts.rpcUrl)
+    // An explicit rpcUrl is used alone; otherwise the network's endpoints, in order, with failover.
+    const transport = opts.rpcUrl
+      ? http(opts.rpcUrl)
+      : fallback(this.net.chain.rpcUrls.default.http.map((url) => http(url)))
 
     const account = opts.account ?? opts.walletClient?.account ?? (opts.privateKey ? privateKeyToAccount(opts.privateKey) : undefined)
     if (!account) throw new Error('FairProp: pass privateKey, account or walletClient')
@@ -180,6 +184,23 @@ export class FairProp {
         args: [this.address],
       })
       return [...ids]
+    },
+
+    /**
+     * Start a free challenge for this wallet, straight from the ChallengeFactory. Same rules as a
+     * bought one and costs only gas, but it never becomes a funded account and never pays out:
+     * only challenges bought with `buy` can be funded. For practice and for testing a bot.
+     */
+    create: async (accountSize: AccountSize): Promise<{ challengeId: bigint; txHash: Hash }> => {
+      const { request } = await this.public.simulateContract({
+        account: this.account,
+        address: this.net.challengeFactory,
+        abi: this.net.abis.challengeFactory,
+        functionName: 'createChallenge',
+        args: [this.address, toAccountSizeUsdc(accountSize)],
+      })
+      const txHash = await this.send(request)
+      return { challengeId: await this.createdChallengeId(txHash), txHash }
     },
 
     /**

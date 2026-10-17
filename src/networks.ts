@@ -12,7 +12,9 @@ export const hyperEvmTestnet = defineChain({
   id: 998,
   name: 'HyperEVM Testnet',
   nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },
-  rpcUrls: { default: { http: ['https://rpcs.chain.link/hyperevm/testnet'] } },
+  // Tried in order; the client falls back to the next only when one errors. Hyperliquid's own
+  // node is the failover for Chainlink's (Chainlink was down 2026-10-17, 500 on every call).
+  rpcUrls: { default: { http: ['https://rpcs.chain.link/hyperevm/testnet', 'https://rpc.hyperliquid-testnet.xyz/evm'] } },
   blockExplorers: { default: { name: 'HyperEVM Testnet Explorer', url: 'https://testnet.hyperevm-explorer.xyz' } },
   testnet: true,
 })
