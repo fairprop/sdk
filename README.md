@@ -55,11 +55,12 @@ To get started on testnet:
 
 | Call | What it does |
 |---|---|
-| `fp.markets()` / `fp.market(asset)` / `fp.markPrice(asset)` | Hyperliquid markets with mark price. `asset` is `'BTC'`, `'xyz:NVDA'`, `'NVDA'`, or an asset id |
+| `fp.markets()` / `fp.market(asset)` / `fp.markPrice(asset)` | Hyperliquid markets with mark price, each with `listed`, `leverage` (the most a new position may use) and `closeOnly`. `asset` is `'BTC'`, `'xyz:NVDA'`, `'NVDA'`, or an asset id |
+| `fp.listedMarkets()` | Only the markets FairProp lists, i.e. the ones a position can be opened on |
 | `fp.challenges.list()` | Challenge ids owned by the wallet |
-| `fp.challenges.create(5_000)` | Start a free challenge (5k / 10k / 25k), gas only. Same rules, but it never becomes a funded account and never pays out |
-| `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes |
-| `fp.challenges.get(id)` | Status and rules (account size, targets, limits, max leverage) |
+| `fp.challenges.create(5_000)` | Start a free challenge (5k / 10k / 25k / 50k), gas only. Same rules, but it never becomes a funded account and never pays out |
+| `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k / 50k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes |
+| `fp.challenges.get(id)` | Status and rules: account size, targets, limits, max leverage, fees, spread, payout minimum, expiry. All fixed when the challenge was bought |
 | `fp.challenges.state(id)` | Equity, realized PnL, margin used, drawdown |
 | `fp.positions(id)` | Open positions |
 | `fp.orders.market({...})` | Market order (transaction). Optional `tp` / `sl` |
@@ -80,6 +81,11 @@ Sizes are in asset units (`0.01` BTC) and prices in USD. Helpers `toSzi` / `toPx
 All prices are Hyperliquid **mainnet** mark prices, on both FairProp networks. FairProp testnet simulates real markets, not Hyperliquid's testnet.
 
 On testnet there is no on-chain oracle, so a market order fills at the price you send. The SDK sends the current mark. The keeper can cancel a challenge whose fills are more than 2% from mark. On mainnet the contract reads mark on-chain, and the price sent becomes a slippage bound (mark ± `slippageBps`).
+
+### Markets and leverage
+Only markets on FairProp's list can be opened or added to, and each has its own maximum leverage (BTC, ETH, SOL and the indices 10x; gold and oil 8x; stocks 4x; other crypto 2x). A new position may use the lowest of three: your challenge's `maxLeverage`, the market's `leverage`, and Hyperliquid's own maximum. `fp.markets()` already folds the last two into `leverage`.
+
+Opening on an unlisted market reverts `MarketNotListed`, too much leverage `InvalidLeverage`, and a close-only market `MarketReduceOnly`. Closing and reducing always work, listed or not, so a position is never trapped. The list changes rarely and only with notice; `fp.markets()` re-reads it every minute.
 
 ### Signed orders (limit, stop, TP, SL)
 - **EIP-712 domain:** `{ name: 'FairProp SimulationEngine', version: '1', chainId, verifyingContract: SimulationEngine }`. Exported as `orderDomain(network)` and `LIMIT_ORDER_TYPES`.

@@ -125,6 +125,7 @@ export class FairProp {
   private readonly net: (typeof NETWORKS)[Network]
   private readonly apiUrl: string
   private marketsCache?: { at: number; markets: Market[] }
+  private listCache?: { at: number; byAsset: Map<number, readonly [number, boolean]>; globalReduceOnly: boolean }
 
   constructor(opts: FairPropOptions) {
     this.network = opts.network ?? 'testnet'
@@ -154,12 +155,58 @@ export class FairProp {
   // Markets and prices (Hyperliquid mainnet mark, on both networks)
   // ---------------------------------------------------------------------------------------------
 
-  /** All tradable markets with their mark price. Cached for `maxAgeMs` (default 2s). */
+  /**
+   * Every Hyperliquid market with its mark price, each marked with whether FairProp lists it, the
+   * leverage a new position may use and whether it is close-only (see `Market`). Unlisted markets
+   * are included so open positions on them can still be priced and closed; `listedMarkets()`
+   * returns only the tradable ones. Prices are cached for `maxAgeMs` (default 2s), the list for 60s.
+   */
   async markets(maxAgeMs = 2_000): Promise<Market[]> {
     if (!this.marketsCache || Date.now() - this.marketsCache.at > maxAgeMs) {
-      this.marketsCache = { at: Date.now(), markets: await fetchMarkets() }
+      const [markets, list] = await Promise.all([fetchMarkets(), this.marketList()])
+      for (const m of markets) {
+        const entry = list.byAsset.get(m.assetId)
+        m.listed = !!entry && entry[0] > 0
+        m.leverage = m.listed ? Math.min(entry![0], m.maxLeverage) : 0
+        m.closeOnly = m.listed && (entry![1] || list.globalReduceOnly)
+      }
+      this.marketsCache = { at: Date.now(), markets }
     }
     return this.marketsCache.markets
+  }
+
+  /** The markets FairProp lists, i.e. the ones a position can be opened on. */
+  async listedMarkets(maxAgeMs?: number): Promise<Market[]> {
+    return (await this.markets(maxAgeMs)).filter((m) => m.listed)
+  }
+
+  // The engine's market list (admin model): leverage (0 = not listed) and close-only per market,
+  // plus the global pause. One multicall over every Hyperliquid market id; changes rarely, so
+  // cached for a minute.
+  private async marketList() {
+    if (this.listCache && Date.now() - this.listCache.at < 60_000) return this.listCache
+    const markets = this.marketsCache?.markets ?? await fetchMarkets()
+    const [results, globalReduceOnly] = await Promise.all([
+      this.public.multicall({
+        contracts: markets.map((m) => ({
+          address: this.net.simulationEngine,
+          abi: this.net.abis.simulationEngine,
+          functionName: 'markets',
+          args: [m.assetId],
+        }) as const),
+      }),
+      this.public.readContract({
+        address: this.net.simulationEngine,
+        abi: this.net.abis.simulationEngine,
+        functionName: 'globalReduceOnly',
+      }),
+    ])
+    const byAsset = new Map<number, readonly [number, boolean]>()
+    results.forEach((r, i) => {
+      if (r.status === 'success') byAsset.set(markets[i].assetId, r.result as readonly [number, boolean])
+    })
+    this.listCache = { at: Date.now(), byAsset, globalReduceOnly: globalReduceOnly as boolean }
+    return this.listCache
   }
 
   async market(asset: Asset, maxAgeMs?: number): Promise<Market> {
@@ -256,6 +303,14 @@ export class FairProp {
           dailyLossLimitPct: c.rules.dailyLossLimitBps / 100,
           profitSplitPct: c.rules.profitSplitBps / 100,
           maxLeverage: Math.floor(c.rules.maxLeverageBps / 1000),
+          // Fixed when the challenge was bought, like the rest: a later change to the defaults
+          // never touches it.
+          takerFeePct: c.rules.takerFeeE5 / 1000,
+          makerFeePct: c.rules.makerFeeE5 / 1000,
+          spreadBps: c.rules.spreadE6 / 100,
+          minPayoutPct: c.rules.minPayoutBps / 100,
+          expiryDays: c.rules.expirySeconds / 86_400,
+          feePaid: fromUsdc(BigInt(c.rules.feePaidUsdc)),
         },
       }
     },

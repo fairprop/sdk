@@ -26,8 +26,10 @@ export function fromPx(px: bigint): number {
 
 export const fromUsdc = fromPx
 
-// The factory accepts only these account sizes (USD); anything else reverts InvalidTier.
-export const ACCOUNT_SIZES = [5_000, 10_000, 25_000] as const
+// The factory accepts only these account sizes (USD) for free challenges, and they are the tiers
+// the VaultManager sells; anything else reverts InvalidTier / NoFeeSet. A tier also needs a pool
+// of at least twice its size to sell ($50k needs $100k).
+export const ACCOUNT_SIZES = [5_000, 10_000, 25_000, 50_000] as const
 export type AccountSize = (typeof ACCOUNT_SIZES)[number]
 
 export function toAccountSizeUsdc(accountSize: number): bigint {

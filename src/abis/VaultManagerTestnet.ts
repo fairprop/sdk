@@ -34,22 +34,14 @@ export const VaultManagerTestnetAbi = [
         "name": "_fee25k",
         "type": "uint64",
         "internalType": "uint64"
+      },
+      {
+        "name": "_fee50k",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "WITHDRAWAL_DELAY",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -130,6 +122,19 @@ export const VaultManagerTestnetAbi = [
         "name": "",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "capacityBps",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
       }
     ],
     "stateMutability": "view"
@@ -230,6 +235,32 @@ export const VaultManagerTestnetAbi = [
         "name": "",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "fairStaking",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "firstLiveRequestId",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -412,7 +443,7 @@ export const VaultManagerTestnetAbi = [
     "name": "lpShares",
     "inputs": [
       {
-        "name": "",
+        "name": "depositor",
         "type": "address",
         "internalType": "address"
       }
@@ -454,7 +485,38 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "onChallengeSettled",
+    "inputs": [
+      {
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "status",
+        "type": "uint8",
+        "internalType": "enum ChallengeStatus"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "outstandingEvalUsdc",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "owedToExpiredUsdc",
     "inputs": [],
     "outputs": [
       {
@@ -534,7 +596,7 @@ export const VaultManagerTestnetAbi = [
     "name": "pendingSharesOf",
     "inputs": [
       {
-        "name": "",
+        "name": "depositor",
         "type": "address",
         "internalType": "address"
       }
@@ -576,6 +638,55 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "setCapacity",
+    "inputs": [
+      {
+        "name": "_capacityBps",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "_tierUnlockBps",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setEvaluationFee",
+    "inputs": [
+      {
+        "name": "accountSizeUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "feeUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setFairStaking",
+    "inputs": [
+      {
+        "name": "fair",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setKeeper",
     "inputs": [
       {
@@ -586,6 +697,32 @@ export const VaultManagerTestnetAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setWithdrawalDelay",
+    "inputs": [
+      {
+        "name": "delay",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "shareEpoch",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -645,6 +782,19 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "tierUnlockBps",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "totalLpUsdc",
     "inputs": [],
     "outputs": [
@@ -671,6 +821,24 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "transferStakerShares",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "shares",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "usdc",
     "inputs": [],
     "outputs": [
@@ -681,6 +849,57 @@ export const VaultManagerTestnetAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "withdrawalDelay",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "CapacitySet",
+    "inputs": [
+      {
+        "name": "capacityBps",
+        "type": "uint32",
+        "indexed": false,
+        "internalType": "uint32"
+      },
+      {
+        "name": "tierUnlockBps",
+        "type": "uint32",
+        "indexed": false,
+        "internalType": "uint32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "EvaluationFeeSet",
+    "inputs": [
+      {
+        "name": "accountSizeUsdc",
+        "type": "uint64",
+        "indexed": true,
+        "internalType": "uint64"
+      },
+      {
+        "name": "feeUsdc",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
   },
   {
     "type": "event",
@@ -914,6 +1133,44 @@ export const VaultManagerTestnetAbi = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "ShareEpochStarted",
+    "inputs": [
+      {
+        "name": "epoch",
+        "type": "uint32",
+        "indexed": true,
+        "internalType": "uint32"
+      },
+      {
+        "name": "sharesWrittenOff",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "poolUsdc",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "WithdrawalDelaySet",
+    "inputs": [
+      {
+        "name": "delay",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "error",
     "name": "AlreadyExecuted",
     "inputs": []
@@ -921,6 +1178,11 @@ export const VaultManagerTestnetAbi = [
   {
     "type": "error",
     "name": "AmountTooLarge",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BelowMinimumPayout",
     "inputs": []
   },
   {
@@ -955,6 +1217,11 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidParameter",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NoFeeSet",
     "inputs": []
   },
@@ -966,6 +1233,11 @@ export const VaultManagerTestnetAbi = [
   {
     "type": "error",
     "name": "NotChallengeFactory",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotFairStaking",
     "inputs": []
   },
   {
@@ -995,12 +1267,27 @@ export const VaultManagerTestnetAbi = [
   },
   {
     "type": "error",
+    "name": "NotTimelock",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "OpenPositionsExist",
     "inputs": []
   },
   {
     "type": "error",
     "name": "PoolTooSmallForTier",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SalesPaused",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "StaleWithdrawRequest",
     "inputs": []
   },
   {

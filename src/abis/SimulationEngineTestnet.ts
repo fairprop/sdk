@@ -9,6 +9,16 @@ export const SimulationEngineTestnetAbi = [
         "name": "_challengeFactory",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "assetIds",
+        "type": "uint32[]",
+        "internalType": "uint32[]"
+      },
+      {
+        "name": "leverages",
+        "type": "uint8[]",
+        "internalType": "uint8[]"
       }
     ],
     "stateMutability": "nonpayable"
@@ -257,7 +267,7 @@ export const SimulationEngineTestnetAbi = [
             "internalType": "uint64"
           },
           {
-            "name": "lastActivityAt",
+            "name": "lastPayoutAt",
             "type": "uint64",
             "internalType": "uint64"
           },
@@ -414,6 +424,38 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "globalReduceOnly",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isTimelockCaller",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "keeper",
     "inputs": [],
     "outputs": [
@@ -421,6 +463,30 @@ export const SimulationEngineTestnetAbi = [
         "name": "",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "markets",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "leverage",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "reduceOnly",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "stateMutability": "view"
@@ -453,10 +519,72 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "setGlobalReduceOnly",
+    "inputs": [
+      {
+        "name": "reduceOnly",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setKeeper",
     "inputs": [
       {
         "name": "_keeper",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setMarketLeverage",
+    "inputs": [
+      {
+        "name": "assetId",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "leverage",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setMarketReduceOnly",
+    "inputs": [
+      {
+        "name": "assetId",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "reduceOnly",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setTimelock",
+    "inputs": [
+      {
+        "name": "_timelock",
         "type": "address",
         "internalType": "address"
       }
@@ -494,6 +622,19 @@ export const SimulationEngineTestnetAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "timelock",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -553,6 +694,57 @@ export const SimulationEngineTestnetAbi = [
         "type": "int128",
         "indexed": false,
         "internalType": "int128"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "GlobalReduceOnlySet",
+    "inputs": [
+      {
+        "name": "reduceOnly",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "MarketLeverageSet",
+    "inputs": [
+      {
+        "name": "assetId",
+        "type": "uint32",
+        "indexed": true,
+        "internalType": "uint32"
+      },
+      {
+        "name": "leverage",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "MarketReduceOnlySet",
+    "inputs": [
+      {
+        "name": "assetId",
+        "type": "uint32",
+        "indexed": true,
+        "internalType": "uint32"
+      },
+      {
+        "name": "reduceOnly",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
       }
     ],
     "anonymous": false
@@ -638,12 +830,27 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "error",
+    "name": "MarketNotListed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "MarketReduceOnly",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NoPositionToReduce",
     "inputs": []
   },
   {
     "type": "error",
     "name": "NonceAlreadyUsed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotAuthorized",
     "inputs": []
   },
   {
@@ -689,6 +896,11 @@ export const SimulationEngineTestnetAbi = [
   {
     "type": "error",
     "name": "PositionTooSmall",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "RatesNotSet",
     "inputs": []
   },
   {

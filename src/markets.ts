@@ -6,8 +6,22 @@ export interface Market {
   /** FairProp asset id: the Hyperliquid perp index, or 10000 + index on the xyz dex. */
   assetId: number
   szDecimals: number
+  /** Hyperliquid's own maximum leverage for the market. */
   maxLeverage: number
   markPx: number
+  /**
+   * On FairProp's market list. Only listed markets can be opened or added to; an unlisted one
+   * reverts MarketNotListed. Closing and reducing always work, listed or not.
+   */
+  listed: boolean
+  /**
+   * The highest leverage a new position here can use: the lower of the market's leverage on the
+   * list and Hyperliquid's maximum (0 when not listed). Your challenge's own maximum caps it too
+   * (`challenges.get(id).rules.maxLeverage`). Higher reverts InvalidLeverage.
+   */
+  leverage: number
+  /** Close-only right now (this market or all of them paused): MarketReduceOnly on opens and adds. */
+  closeOnly: boolean
 }
 
 const XYZ_OFFSET = 10_000
@@ -40,6 +54,10 @@ export async function fetchMarkets(): Promise<Market[]> {
         szDecimals: a.szDecimals,
         maxLeverage: a.maxLeverage,
         markPx: Number(ctxs[i]?.markPx ?? NaN),
+        // Filled in from the engine's market list by FairProp.markets().
+        listed: false,
+        leverage: 0,
+        closeOnly: false,
       })
     })
   }

@@ -46,6 +46,129 @@ export const ChallengeFactoryMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "createFundedChallenge",
+    "inputs": [
+      {
+        "name": "evalChallengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "createPaidChallenge",
+    "inputs": [
+      {
+        "name": "wallet",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "accountSizeUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "feePaidUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "defaultRules",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct ChallengeRules",
+        "components": [
+          {
+            "name": "profitTargetBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxDrawdownBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "dailyLossLimitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "profitSplitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxLeverageBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "feePaidUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "accountSizeUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "takerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "makerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "spreadE6",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "minPayoutBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "expirySeconds",
+            "type": "uint32",
+            "internalType": "uint32"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "deployer",
     "inputs": [],
     "outputs": [
@@ -122,6 +245,31 @@ export const ChallengeFactoryMainnetAbi = [
                 "name": "accountSizeUsdc",
                 "type": "uint64",
                 "internalType": "uint64"
+              },
+              {
+                "name": "takerFeeE5",
+                "type": "uint16",
+                "internalType": "uint16"
+              },
+              {
+                "name": "makerFeeE5",
+                "type": "uint16",
+                "internalType": "uint16"
+              },
+              {
+                "name": "spreadE6",
+                "type": "uint16",
+                "internalType": "uint16"
+              },
+              {
+                "name": "minPayoutBps",
+                "type": "uint16",
+                "internalType": "uint16"
+              },
+              {
+                "name": "expirySeconds",
+                "type": "uint32",
+                "internalType": "uint32"
               }
             ]
           },
@@ -158,6 +306,81 @@ export const ChallengeFactoryMainnetAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "setDefaultRules",
+    "inputs": [
+      {
+        "name": "r",
+        "type": "tuple",
+        "internalType": "struct ChallengeRules",
+        "components": [
+          {
+            "name": "profitTargetBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxDrawdownBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "dailyLossLimitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "profitSplitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxLeverageBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "feePaidUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "accountSizeUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "takerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "makerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "spreadE6",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "minPayoutBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "expirySeconds",
+            "type": "uint32",
+            "internalType": "uint32"
+          }
+        ]
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -267,6 +490,81 @@ export const ChallengeFactoryMainnetAbi = [
   },
   {
     "type": "event",
+    "name": "DefaultRulesSet",
+    "inputs": [
+      {
+        "name": "rules",
+        "type": "tuple",
+        "indexed": false,
+        "internalType": "struct ChallengeRules",
+        "components": [
+          {
+            "name": "profitTargetBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxDrawdownBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "dailyLossLimitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "profitSplitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxLeverageBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "feePaidUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "accountSizeUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "takerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "makerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "spreadE6",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "minPayoutBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "expirySeconds",
+            "type": "uint32",
+            "internalType": "uint32"
+          }
+        ]
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "SettlerUpdated",
     "inputs": [
       {
@@ -291,6 +589,11 @@ export const ChallengeFactoryMainnetAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidRules",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "InvalidTier",
     "inputs": []
   },
@@ -302,6 +605,11 @@ export const ChallengeFactoryMainnetAbi = [
   {
     "type": "error",
     "name": "NotDeployer",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotTimelock",
     "inputs": []
   },
   {
