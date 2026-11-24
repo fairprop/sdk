@@ -221,7 +221,7 @@ export const VaultManagerMainnetAbi = [
     "name": "evaluationFees",
     "inputs": [
       {
-        "name": "",
+        "name": "accountSizeUsdc",
         "type": "uint64",
         "internalType": "uint64"
       }
@@ -442,6 +442,19 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "lpWithdrawableUsdc",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "onChallengeCancelled",
     "inputs": [
       {
@@ -486,20 +499,20 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
-    "name": "outstandingEvalUsdc",
-    "inputs": [],
-    "outputs": [
+    "name": "onEquityChanged",
+    "inputs": [
       {
-        "name": "",
-        "type": "uint64",
-        "internalType": "uint64"
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
-    "stateMutability": "view"
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
-    "name": "owedToExpiredUsdc",
+    "name": "outstandingEvalUsdc",
     "inputs": [],
     "outputs": [
       {
@@ -595,6 +608,30 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "productFees",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "requestCounter",
     "inputs": [],
     "outputs": [
@@ -626,8 +663,13 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
-    "name": "setEvaluationFee",
+    "name": "setProductFee",
     "inputs": [
+      {
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
       {
         "name": "accountSizeUsdc",
         "type": "uint64",
@@ -637,6 +679,19 @@ export const VaultManagerMainnetAbi = [
         "name": "feeUsdc",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setWithdrawHeadroom",
+    "inputs": [
+      {
+        "name": "_withdrawHeadroomBps",
+        "type": "uint32",
+        "internalType": "uint32"
       }
     ],
     "outputs": [],
@@ -726,6 +781,35 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "startProductEvaluation",
+    "inputs": [
+      {
+        "name": "wallet",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "accountSizeUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "tierUnlockBps",
     "inputs": [],
     "outputs": [
@@ -783,6 +867,19 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "unpaidProfitUsdc",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "usdc",
     "inputs": [],
     "outputs": [
@@ -806,6 +903,19 @@ export const VaultManagerMainnetAbi = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "withdrawHeadroomBps",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -843,6 +953,12 @@ export const VaultManagerMainnetAbi = [
     "type": "event",
     "name": "EvaluationFeeSet",
     "inputs": [
+      {
+        "name": "product",
+        "type": "uint8",
+        "indexed": true,
+        "internalType": "uint8"
+      },
       {
         "name": "accountSizeUsdc",
         "type": "uint64",
@@ -1116,6 +1232,57 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "event",
+    "name": "StakerFeeSharesMinted",
+    "inputs": [
+      {
+        "name": "feeUsdc",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "shares",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StakerSharesTransferred",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "shares",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "WithdrawHeadroomSet",
+    "inputs": [
+      {
+        "name": "withdrawHeadroomBps",
+        "type": "uint32",
+        "indexed": false,
+        "internalType": "uint32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "WithdrawalDelaySet",
     "inputs": [
       {
@@ -1175,6 +1342,11 @@ export const VaultManagerMainnetAbi = [
   {
     "type": "error",
     "name": "InvalidParameter",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidWallet",
     "inputs": []
   },
   {
@@ -1249,7 +1421,17 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "error",
+    "name": "UnknownRequest",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "WithdrawNotReady",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WithdrawalLocked",
     "inputs": []
   },
   {

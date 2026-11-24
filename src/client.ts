@@ -300,7 +300,6 @@ export class FairProp {
           accountSize: fromUsdc(BigInt(c.rules.accountSizeUsdc)),
           profitTargetPct: c.rules.profitTargetBps / 100,
           maxDrawdownPct: c.rules.maxDrawdownBps / 100,
-          dailyLossLimitPct: c.rules.dailyLossLimitBps / 100,
           profitSplitPct: c.rules.profitSplitBps / 100,
           maxLeverage: Math.floor(c.rules.maxLeverageBps / 1000),
           // Fixed when the challenge was bought, like the rest: a later change to the defaults
@@ -311,6 +310,7 @@ export class FairProp {
           minPayoutPct: c.rules.minPayoutBps / 100,
           expiryDays: c.rules.expirySeconds / 86_400,
           feePaid: fromUsdc(BigInt(c.rules.feePaidUsdc)),
+          product: c.rules.product,   // which product (risk profile) the rules came from; 0 = standard
         },
       }
     },

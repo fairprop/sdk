@@ -75,6 +75,19 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "cancelNonce",
+    "inputs": [
+      {
+        "name": "nonce",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "challengeFactory",
     "inputs": [],
     "outputs": [
@@ -262,19 +275,9 @@ export const SimulationEngineTestnetAbi = [
             "internalType": "uint128"
           },
           {
-            "name": "currentDay",
-            "type": "uint64",
-            "internalType": "uint64"
-          },
-          {
             "name": "lastPayoutAt",
             "type": "uint64",
             "internalType": "uint64"
-          },
-          {
-            "name": "dayStartEquityUsdc",
-            "type": "int128",
-            "internalType": "int128"
           }
         ]
       }
@@ -519,6 +522,69 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "function",
+    "name": "previewChallenges",
+    "inputs": [
+      {
+        "name": "challengeIds",
+        "type": "uint256[]",
+        "internalType": "uint256[]"
+      },
+      {
+        "name": "priceInputs",
+        "type": "tuple[]",
+        "internalType": "struct PriceInput[]",
+        "components": [
+          {
+            "name": "assetId",
+            "type": "uint32",
+            "internalType": "uint32"
+          },
+          {
+            "name": "price",
+            "type": "uint128",
+            "internalType": "uint128"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "previews",
+        "type": "tuple[]",
+        "internalType": "struct ChallengePreview[]",
+        "components": [
+          {
+            "name": "challengeId",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "status",
+            "type": "uint8",
+            "internalType": "enum ChallengeStatus"
+          },
+          {
+            "name": "equityUsdc",
+            "type": "int128",
+            "internalType": "int128"
+          },
+          {
+            "name": "failAtUsdc",
+            "type": "int128",
+            "internalType": "int128"
+          },
+          {
+            "name": "passAtUsdc",
+            "type": "int128",
+            "internalType": "int128"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "setGlobalReduceOnly",
     "inputs": [
       {
@@ -751,6 +817,25 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "event",
+    "name": "NonceCancelled",
+    "inputs": [
+      {
+        "name": "wallet",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "nonce",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "OrderExecuted",
     "inputs": [
       {
@@ -886,6 +971,11 @@ export const SimulationEngineTestnetAbi = [
   {
     "type": "error",
     "name": "OrderExpired",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PastExpiryDate",
     "inputs": []
   },
   {

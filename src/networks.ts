@@ -35,10 +35,11 @@ export const NETWORKS = {
   testnet: {
     chain: hyperEvmTestnet,
     firebaseProject: 'fairprop-ee3a1',
-    // Admin model + FAIR contracts, 2026-11-02.
-    challengeFactory: '0x22b82AF8c2C6488cC96607f3D8Ae4fc85c8f0660' as Address,
-    simulationEngine: '0x159d0DA0a78f7c9E27714A74f295969F54500a39' as Address,
-    vaultManager: '0x0F5A8FE68C9616F079dfb81C38043D9C3f2C201D' as Address,
+    // 2026-11-24: no daily loss limit, 4% max drawdown, Argus 2026-11-09 fixes. Replaced the
+    // 2026-11-02 set (0x22b82AF8… / 0x159d0DA0… / 0x0F5A8FE6…).
+    challengeFactory: '0x00103f47ED83fdDFf05c9fE8DaD07F8651564eBc' as Address,
+    simulationEngine: '0xD3a135f470e795c1e34245B45C7142C651763F1F' as Address,
+    vaultManager: '0xE2A0f9dCd70aC410BA66360D58101c9F52C99E1F' as Address,
     abis: {
       challengeFactory: ChallengeFactoryTestnetAbi,
       simulationEngine: SimulationEngineTestnetAbi,

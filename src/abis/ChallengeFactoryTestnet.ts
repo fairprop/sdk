@@ -94,6 +94,40 @@ export const ChallengeFactoryTestnetAbi = [
         "name": "feePaidUsdc",
         "type": "uint64",
         "internalType": "uint64"
+      },
+      {
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "challengeId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "createProductChallenge",
+    "inputs": [
+      {
+        "name": "wallet",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "accountSizeUsdc",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ],
     "outputs": [
@@ -122,11 +156,6 @@ export const ChallengeFactoryTestnetAbi = [
           },
           {
             "name": "maxDrawdownBps",
-            "type": "uint16",
-            "internalType": "uint16"
-          },
-          {
-            "name": "dailyLossLimitBps",
             "type": "uint16",
             "internalType": "uint16"
           },
@@ -174,6 +203,11 @@ export const ChallengeFactoryTestnetAbi = [
             "name": "expirySeconds",
             "type": "uint32",
             "internalType": "uint32"
+          },
+          {
+            "name": "product",
+            "type": "uint8",
+            "internalType": "uint8"
           }
         ]
       }
@@ -222,11 +256,6 @@ export const ChallengeFactoryTestnetAbi = [
                 "internalType": "uint16"
               },
               {
-                "name": "dailyLossLimitBps",
-                "type": "uint16",
-                "internalType": "uint16"
-              },
-              {
                 "name": "profitSplitBps",
                 "type": "uint16",
                 "internalType": "uint16"
@@ -270,6 +299,11 @@ export const ChallengeFactoryTestnetAbi = [
                 "name": "expirySeconds",
                 "type": "uint32",
                 "internalType": "uint32"
+              },
+              {
+                "name": "product",
+                "type": "uint8",
+                "internalType": "uint8"
               }
             ]
           },
@@ -335,10 +369,17 @@ export const ChallengeFactoryTestnetAbi = [
   },
   {
     "type": "function",
-    "name": "setDefaultRules",
+    "name": "productRules",
     "inputs": [
       {
-        "name": "r",
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
         "type": "tuple",
         "internalType": "struct ChallengeRules",
         "components": [
@@ -349,11 +390,6 @@ export const ChallengeFactoryTestnetAbi = [
           },
           {
             "name": "maxDrawdownBps",
-            "type": "uint16",
-            "internalType": "uint16"
-          },
-          {
-            "name": "dailyLossLimitBps",
             "type": "uint16",
             "internalType": "uint16"
           },
@@ -401,12 +437,16 @@ export const ChallengeFactoryTestnetAbi = [
             "name": "expirySeconds",
             "type": "uint32",
             "internalType": "uint32"
+          },
+          {
+            "name": "product",
+            "type": "uint8",
+            "internalType": "uint8"
           }
         ]
       }
     ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -416,6 +456,86 @@ export const ChallengeFactoryTestnetAbi = [
         "name": "_keeper",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setProductRules",
+    "inputs": [
+      {
+        "name": "product",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "r",
+        "type": "tuple",
+        "internalType": "struct ChallengeRules",
+        "components": [
+          {
+            "name": "profitTargetBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxDrawdownBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "profitSplitBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "maxLeverageBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "feePaidUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "accountSizeUsdc",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "takerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "makerFeeE5",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "spreadE6",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "minPayoutBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "expirySeconds",
+            "type": "uint32",
+            "internalType": "uint32"
+          },
+          {
+            "name": "product",
+            "type": "uint8",
+            "internalType": "uint8"
+          }
+        ]
       }
     ],
     "outputs": [],
@@ -537,8 +657,14 @@ export const ChallengeFactoryTestnetAbi = [
   },
   {
     "type": "event",
-    "name": "DefaultRulesSet",
+    "name": "ProductRulesSet",
     "inputs": [
+      {
+        "name": "product",
+        "type": "uint8",
+        "indexed": true,
+        "internalType": "uint8"
+      },
       {
         "name": "rules",
         "type": "tuple",
@@ -552,11 +678,6 @@ export const ChallengeFactoryTestnetAbi = [
           },
           {
             "name": "maxDrawdownBps",
-            "type": "uint16",
-            "internalType": "uint16"
-          },
-          {
-            "name": "dailyLossLimitBps",
             "type": "uint16",
             "internalType": "uint16"
           },
@@ -604,6 +725,11 @@ export const ChallengeFactoryTestnetAbi = [
             "name": "expirySeconds",
             "type": "uint32",
             "internalType": "uint32"
+          },
+          {
+            "name": "product",
+            "type": "uint8",
+            "internalType": "uint8"
           }
         ]
       }
@@ -667,6 +793,11 @@ export const ChallengeFactoryTestnetAbi = [
   {
     "type": "error",
     "name": "OnlySettler",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "UnknownProduct",
     "inputs": []
   }
 ] as const;

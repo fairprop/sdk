@@ -124,7 +124,7 @@ FairProp is self-custody: whoever holds the challenge wallet's key controls the 
 - **On mainnet, the challenge wallet also receives payouts.** Trading-only agent keys, which can trade but not withdraw (as Hyperliquid's API wallets do), are planned for the next mainnet deployment.
 
 ## Rules for bots
-Bots are welcome. Automated trading has no extra rules, no bot restrictions, and no consistency or minimum-day rules. Bots follow the same challenge and funded-account rules as manual traders (daily loss, max drawdown, leverage), and the contracts enforce them.
+Bots are welcome. Automated trading has no extra rules, no bot restrictions, and no consistency or minimum-day rules. Bots follow the same challenge and funded-account rules as manual traders (max drawdown, leverage), and the contracts enforce them.
 
 ## Development
 
