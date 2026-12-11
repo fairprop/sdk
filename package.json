@@ -1,6 +1,6 @@
 {
   "name": "@fairprop/sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "TypeScript SDK for FairProp, on-chain prop trading on Hyperliquid (testnet). No API key: your wallet signs everything.",
   "license": "MIT",
   "type": "module",

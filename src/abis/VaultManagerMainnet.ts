@@ -632,6 +632,25 @@ export const VaultManagerMainnetAbi = [
   },
   {
     "type": "function",
+    "name": "purchaseChallengeOf",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "requestCounter",
     "inputs": [],
     "outputs": [
@@ -1322,6 +1341,11 @@ export const VaultManagerMainnetAbi = [
   {
     "type": "error",
     "name": "ChallengeNotPassed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ClaimsExceedPool",
     "inputs": []
   },
   {

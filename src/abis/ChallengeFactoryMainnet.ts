@@ -195,6 +195,11 @@ export const ChallengeFactoryMainnetAbi = [
             "name": "product",
             "type": "uint8",
             "internalType": "uint8"
+          },
+          {
+            "name": "instantFunded",
+            "type": "bool",
+            "internalType": "bool"
           }
         ]
       }
@@ -304,6 +309,11 @@ export const ChallengeFactoryMainnetAbi = [
                 "name": "product",
                 "type": "uint8",
                 "internalType": "uint8"
+              },
+              {
+                "name": "instantFunded",
+                "type": "bool",
+                "internalType": "bool"
               }
             ]
           },
@@ -416,6 +426,11 @@ export const ChallengeFactoryMainnetAbi = [
             "name": "product",
             "type": "uint8",
             "internalType": "uint8"
+          },
+          {
+            "name": "instantFunded",
+            "type": "bool",
+            "internalType": "bool"
           }
         ]
       }
@@ -495,6 +510,11 @@ export const ChallengeFactoryMainnetAbi = [
             "name": "product",
             "type": "uint8",
             "internalType": "uint8"
+          },
+          {
+            "name": "instantFunded",
+            "type": "bool",
+            "internalType": "bool"
           }
         ]
       }
@@ -683,6 +703,11 @@ export const ChallengeFactoryMainnetAbi = [
             "name": "product",
             "type": "uint8",
             "internalType": "uint8"
+          },
+          {
+            "name": "instantFunded",
+            "type": "bool",
+            "internalType": "bool"
           }
         ]
       }

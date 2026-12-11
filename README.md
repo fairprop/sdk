@@ -59,7 +59,7 @@ To get started on testnet:
 | `fp.listedMarkets()` | Only the markets FairProp lists, i.e. the ones a position can be opened on |
 | `fp.challenges.list()` | Challenge ids owned by the wallet |
 | `fp.challenges.create(5_000)` | Start a free challenge (5k / 10k / 25k / 50k), gas only. Same rules, but it never becomes a funded account and never pays out |
-| `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k / 50k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes |
+| `fp.challenges.buy(5_000)` | Buy a challenge (5k / 10k / 25k / 50k) from the VaultManager: approves and pays the USDC fee. Becomes a funded account when it passes. `buy(5_000, { product: 1 })` buys another product; one whose rules say `instantFunded` is a funded account at once, with no profit target (testnet product 1) |
 | `fp.challenges.get(id)` | Status and rules: account size, targets, limits, max leverage, fees, spread, payout minimum, expiry. All fixed when the challenge was bought |
 | `fp.challenges.state(id)` | Equity, realized PnL, margin used, drawdown |
 | `fp.positions(id)` | Open positions |

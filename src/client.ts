@@ -254,15 +254,22 @@ export class FairProp {
      * Buy a challenge for this wallet from the VaultManager: approves the USDC fee if needed,
      * then pays it. Only bought challenges become funded accounts when they pass. Reverts
      * when the LP pool has no capacity for the tier.
+     *
+     * `product` picks a product other than the standard one (0). A product whose rules say
+     * `instantFunded` is sold as a funded account at once: the challenge bought is the funded
+     * account, with no profit target (testnet sells one as product 1).
      */
-    buy: async (accountSize: AccountSize): Promise<{ challengeId: bigint; feeUsdc: number; txHash: Hash }> => {
+    buy: async (accountSize: AccountSize, opts: { product?: number } = {}): Promise<{ challengeId: bigint; feeUsdc: number; txHash: Hash }> => {
       const size = toAccountSizeUsdc(accountSize)
+      const product = opts.product ?? 0
       const vault = { address: this.net.vaultManager, abi: this.net.abis.vaultManager } as const
       const [fee, usdc] = await Promise.all([
-        this.public.readContract({ ...vault, functionName: 'evaluationFees', args: [size] }),
+        product === 0
+          ? this.public.readContract({ ...vault, functionName: 'evaluationFees', args: [size] })
+          : this.public.readContract({ ...vault, functionName: 'productFees', args: [product, size] }),
         this.public.readContract({ ...vault, functionName: 'usdc' }),
       ])
-      if (fee === 0n) throw new Error(`no fee set for the ${accountSize} tier`)
+      if (fee === 0n) throw new Error(`no fee set for the ${accountSize} tier${product ? ` of product ${product}` : ''}`)
 
       const allowance = await this.public.readContract({
         address: usdc, abi: erc20Abi, functionName: 'allowance', args: [this.address, this.net.vaultManager],
@@ -275,9 +282,13 @@ export class FairProp {
         if (receipt.status !== 'success') throw new Error(`USDC approve reverted: ${receipt.transactionHash}`)
       }
 
-      const { request } = await this.public.simulateContract({
-        account: this.account, ...vault, functionName: 'startEvaluation', args: [size],
-      })
+      const { request } = product === 0
+        ? await this.public.simulateContract({
+            account: this.account, ...vault, functionName: 'startEvaluation', args: [size],
+          })
+        : await this.public.simulateContract({
+            account: this.account, ...vault, functionName: 'startProductEvaluation', args: [this.address, size, product],
+          })
       const txHash = await this.send(request)
       return { challengeId: await this.createdChallengeId(txHash), feeUsdc: fromUsdc(fee), txHash }
     },
@@ -311,6 +322,7 @@ export class FairProp {
           expiryDays: c.rules.expirySeconds / 86_400,
           feePaid: fromUsdc(BigInt(c.rules.feePaidUsdc)),
           product: c.rules.product,   // which product (risk profile) the rules came from; 0 = standard
+          instantFunded: c.rules.instantFunded,   // sold as a funded account: no evaluation, no target
         },
       }
     },

@@ -980,6 +980,11 @@ export const SimulationEngineTestnetAbi = [
   },
   {
     "type": "error",
+    "name": "PastFailFloor",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "PositionNotFound",
     "inputs": []
   },

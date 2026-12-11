@@ -971,6 +971,11 @@ export const SimulationEngineMainnetAbi = [
   },
   {
     "type": "error",
+    "name": "PastFailFloor",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "PositionNotFound",
     "inputs": []
   },
