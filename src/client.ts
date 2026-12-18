@@ -97,6 +97,23 @@ export interface OpenOrder {
   bracketId?: string
 }
 
+export interface OrderHistoryEntry {
+  id: string
+  nonce: string
+  assetId: number
+  isBuy: boolean
+  size: number
+  price: number
+  leverage: number
+  triggerAbove: boolean
+  reduceOnly: boolean
+  /** executed = filled (txHash set), cancelled (reason set) or failed (reason = the contract error). */
+  status: 'executed' | 'cancelled' | 'failed'
+  reason?: string
+  txHash?: Hash
+  createdAt?: Date
+}
+
 export interface Fill {
   challengeId: bigint
   positionId: bigint
@@ -509,13 +526,18 @@ export class FairProp {
 
     /** Pending and waiting signed orders of a challenge (public Firestore read). */
     open: async (challengeId: bigint | number): Promise<OpenOrder[]> => {
-      const url = `${firestoreDocsUrl(this.network)}/challenges/${BigInt(challengeId)}/limitOrders?pageSize=300`
-      const res = await fetch(url)
-      if (!res.ok) throw new FairPropApiError(`orders read failed (${res.status})`, res.status)
-      const body = (await res.json()) as { documents?: FirestoreDoc[] }
-      return (body.documents ?? [])
-        .map(parseOrderDoc)
-        .filter((o): o is OpenOrder => o !== null)
+      const docs = await this.queryOrders(challengeId, ['pending', 'waiting'], 300)
+      return docs.map(parseOrderDoc).filter((o): o is OpenOrder => o !== null)
+    },
+
+    /**
+     * Orders that are no longer open, newest first: filled, cancelled (by you, or because the
+     * position closed or the entry didn't fill) or failed. A modified order's old version is left
+     * out. At most `limit` (default 100, max 300).
+     */
+    history: async (challengeId: bigint | number, limit = 100): Promise<OrderHistoryEntry[]> => {
+      const docs = await this.queryOrders(challengeId, ['executed', 'cancelled', 'failed'], Math.min(Math.max(1, limit), 300), true)
+      return docs.map(parseHistoryDoc).filter((o): o is OrderHistoryEntry => o !== null)
     },
 
     /**
@@ -693,6 +715,32 @@ export class FairProp {
     })
   }
 
+  // Firestore REST runQuery over a challenge's limitOrders by status.
+  private async queryOrders(challengeId: bigint | number, statuses: string[], limit: number, newestFirst = false): Promise<FirestoreDoc[]> {
+    const url = `${firestoreDocsUrl(this.network)}/challenges/${BigInt(challengeId)}:runQuery`
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'limitOrders' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'status' },
+              op: 'IN',
+              value: { arrayValue: { values: statuses.map((stringValue) => ({ stringValue })) } },
+            },
+          },
+          ...(newestFirst ? { orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }] } : {}),
+          limit,
+        },
+      }),
+    })
+    if (!res.ok) throw new FairPropApiError(`orders read failed (${res.status})`, res.status)
+    const rows = (await res.json()) as { document?: FirestoreDoc }[]
+    return rows.flatMap((r) => (r.document ? [r.document] : []))
+  }
+
   private async api<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(this.apiUrl + path, {
       method: 'POST',
@@ -710,7 +758,7 @@ interface SignedOrder {
   sig: Hex
 }
 
-type FirestoreValue = { stringValue?: string; integerValue?: string; booleanValue?: boolean; doubleValue?: number }
+type FirestoreValue = { stringValue?: string; integerValue?: string; booleanValue?: boolean; doubleValue?: number; timestampValue?: string }
 interface FirestoreDoc {
   name: string
   fields: Record<string, FirestoreValue>
@@ -734,5 +782,29 @@ function parseOrderDoc(d: FirestoreDoc): OpenOrder | null {
     reduceOnly: f.reduceOnly?.booleanValue === true,
     status,
     bracketId: str('bracketId'),
+  }
+}
+
+function parseHistoryDoc(d: FirestoreDoc): OrderHistoryEntry | null {
+  const f = d.fields
+  const str = (k: string) => f[k]?.stringValue
+  const num = (k: string) => Number(f[k]?.integerValue ?? f[k]?.doubleValue)
+  const status = str('status')
+  if (status !== 'executed' && status !== 'cancelled' && status !== 'failed') return null
+  const created = f.createdAt?.timestampValue
+  return {
+    id: d.name.split('/').pop()!,
+    nonce: str('nonce')!,
+    assetId: num('assetId'),
+    isBuy: f.isBuy?.booleanValue === true,
+    size: fromSzi(BigInt(str('size') ?? '0')),
+    price: fromPx(BigInt(str('fillPx') ?? '0')),
+    leverage: num('leverage'),
+    triggerAbove: f.triggerAbove?.booleanValue === true,
+    reduceOnly: f.reduceOnly?.booleanValue === true,
+    status,
+    reason: status === 'cancelled' ? str('cancelledReason') : status === 'failed' ? str('failedReason') : undefined,
+    txHash: str('executedTxHash') as Hash | undefined,
+    createdAt: created ? new Date(created) : undefined,
   }
 }

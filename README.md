@@ -68,6 +68,7 @@ To get started on testnet:
 | `fp.orders.tpsl({...})` | TP and/or SL on an open position |
 | `fp.orders.close({...})` | Reduce-only market close |
 | `fp.orders.open(id)` | Pending signed orders |
+| `fp.orders.history(id, limit?)` | Filled, cancelled and failed orders, newest first |
 | `fp.orders.cancel(id, nonce)` | Cancel a signed order (and an entry's waiting TP/SL) |
 | `fp.fills.watch(id, cb)` | Stream fills from on-chain events (polls every 2s) |
 | `fp.fills.history(id)` | Past fills (default: the last 1000 blocks) |
@@ -93,11 +94,12 @@ Opening on an unlisted market reverts `MarketNotListed`, too much leverage `Inva
 - **Submission:** the SDK posts the signed order to the FairProp orders API. It checks the signer is the challenge wallet and stores the order.
 - **Execution:** the keeper submits the order when mark crosses your price. Passive orders (limits, TPs) fill at your price. Stops fill at your price ∓ 1bp.
 - **Brackets:** TP/SL legs attached to an entry wait until the entry fills.
-- **If the keeper is down,** orders aren't triggered until it's back. Any holder of a signed order may also submit it to the contract directly (`executeOrder(..., sig)`).
+- **Signatures are private.** Orders are public in Firestore, but their signatures are stored where only the keeper can read them, so nobody else can submit your order.
+- **If the keeper is down,** orders aren't triggered until it's back. You hold your own signatures and may submit one to the contract yourself (`executeOrder(..., sig)`).
 
 ### Cancelling
 - `orders.cancel` signs an off-chain `CancelOrder(challengeId, nonce)`. The orders API then marks the order cancelled, and the keeper stops tracking it.
-- The nonce is **not** burned on-chain, so the original signature stays technically valid.
+- The nonce is **not** burned on-chain, so the original signature stays technically valid, but only you and the keeper ever held it.
 - On mainnet the contract will also require mark to cross your price.
 - To make an order unusable for good, let it fill or give it an `expiry`.
 

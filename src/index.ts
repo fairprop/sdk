@@ -8,6 +8,7 @@ export type {
   PositionTpSlParams,
   Position,
   OpenOrder,
+  OrderHistoryEntry,
   Fill,
 } from './client'
 export { NETWORKS, hyperEvmTestnet, hyperEvmMainnet, ordersApiUrl, type Network } from './networks'
